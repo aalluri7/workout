@@ -10,7 +10,7 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
 .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid #8884;text-align:left}th{color:var(--g)}
 </style>
 <style>
-.tile-log{margin-top:14px;padding-top:12px;border-top:1px solid #8884}.tile-log h4{margin:0 0 8px}.tile-log-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile-log-field{display:flex;flex-direction:column;gap:3px}.tile-log-field label{font-size:13px;font-weight:600}.tile-log-field input,.tile-log-field textarea,.tile-log-field select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid #8888;border-radius:8px;padding:8px}.tile-log-field textarea{resize:vertical}.tile-log-field.full,.tile-log-actions{grid-column:1/-1}.tile-log-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tile-log-actions button,.log-entry button{font:inherit;border:0;border-radius:8px;padding:8px 12px;background:var(--g);color:#fff;cursor:pointer}.tile-log-status{color:var(--mut);font-size:13px}.tile-log-status[data-error="true"]{color:#b42318}.log-day{margin:12px 0}.log-day h5{margin:0 0 6px}.log-entry{background:var(--bg);border:1px solid #8884;border-radius:10px;padding:9px 10px;margin:6px 0}.log-entry-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.log-weight{color:var(--g);font-size:18px}.log-details{margin:4px 0 0;color:var(--mut);font-size:14px}.log-entry button{background:transparent;color:var(--mut);padding:4px 6px;font-size:13px}.log-empty{color:var(--mut);font-size:14px}.legacy-entries{margin-top:20px}@media(max-width:420px){.tile-log-form{grid-template-columns:1fr}.tile-log-field.full,.tile-log-actions{grid-column:1}}
+.tile-log{margin-top:14px;padding-top:12px;border-top:1px solid #8884}.tile-log-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.tile-log h4{margin:0 0 8px}.tile-log-open,.log-entry button{font:inherit;border:0;border-radius:8px;padding:8px 12px;background:var(--g);color:#fff;cursor:pointer}.tile-log-today{font-size:14px;color:#888}.tile-log-today[data-done="true"]{color:var(--g);font-weight:600}.log-day{margin:12px 0}.log-day h5{margin:0 0 6px}.log-entry{background:var(--bg);border:1px solid #8884;border-radius:10px;padding:9px 10px;margin:6px 0}.log-entry-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.log-weight{color:var(--g);font-size:18px}.log-details{margin:4px 0 0;color:var(--mut);font-size:14px}.log-recorded{margin:4px 0 0;color:var(--mut);font-size:12px}.entry-menu{position:relative}.entry-menu summary{list-style:none;cursor:pointer;border-radius:8px;padding:0 8px;color:var(--mut);font-size:20px;line-height:1.2}.entry-menu summary::-webkit-details-marker{display:none}.entry-menu button{position:absolute;z-index:1;right:0;top:100%;background:var(--bg);color:#b42318;border:1px solid #8886;box-shadow:0 3px 10px #0002}.log-empty{color:var(--mut);font-size:14px}.legacy-entries{margin-top:20px}.workout-dialog{width:min(92vw,480px);max-height:90vh;overflow:auto;border:1px solid #8885;border-radius:16px;padding:18px;background:var(--bg);color:var(--fg)}.workout-dialog::backdrop{background:#0008}.workout-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.workout-dialog-header h2{margin:0 0 12px}.workout-dialog-close{border:0;background:transparent;color:var(--mut);font-size:24px;cursor:pointer}.tile-log-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile-log-field{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}.tile-log-field input,.tile-log-field textarea,.tile-log-field select{font:inherit;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid #8888;border-radius:8px;padding:8px}.tile-log-field textarea{resize:vertical}.tile-log-field.full,.tile-log-actions{grid-column:1/-1}.tile-log-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tile-log-actions button{font:inherit;border:0;border-radius:8px;padding:8px 12px;background:var(--g);color:#fff;cursor:pointer}.tile-log-actions .workout-dialog-cancel{background:transparent;color:var(--mut);border:1px solid #8888}.tile-log-status{color:var(--mut);font-size:13px}.tile-log-status[data-error="true"]{color:#b42318}@media(max-width:420px){.tile-log-form{grid-template-columns:1fr}.tile-log-field.full,.tile-log-actions{grid-column:1}}
 </style></head><body>
 <h1>Full-Body Machine Workout</h1><p class="s">3 days/week &bull; Posterior-chain focus &bull; Machine numbers match the Gtech Fitness charts</p>
 <h2>The plan</h2><p>Train 3 non-consecutive days (e.g. Mon / Wed / Fri). Do every exercise in order each session. Warm up 5 minutes with easy walking or cycling, plus one light set on the first exercise. Rest 60-90 seconds between sets.</p>
@@ -35,55 +35,96 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
     const parsed = new Date(`${date}T00:00:00`);
     return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   };
+  const prettyTimestamp = (timestamp) => {
+    if (!timestamp) return '';
+    const parsed = new Date(timestamp);
+    return Number.isNaN(parsed.getTime()) ? '' : parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  };
   const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const cards = [...document.querySelectorAll('section.card')]
     .map((card) => ({ card, title: card.querySelector('h3')?.textContent.trim() }))
     .filter((item) => item.title);
   const exerciseIds = new Map();
+  const dialog = document.createElement('dialog');
+  dialog.className = 'workout-dialog';
+  dialog.setAttribute('aria-labelledby', 'workout-dialog-title');
+  dialog.innerHTML = `<div class="workout-dialog-header"><h2 id="workout-dialog-title">Add workout entry</h2><button class="workout-dialog-close" type="button" aria-label="Close dialog">&times;</button></div>
+    <form class="tile-log-form">
+      <label class="tile-log-field"><span>Date</span><input name="date" type="date"></label>
+      <label class="tile-log-field"><span>Weight</span><input name="weight" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
+      <label class="tile-log-field"><span>Unit</span><select name="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+      <label class="tile-log-field"><span>Sets</span><input name="sets" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
+      <label class="tile-log-field"><span>Reps</span><input name="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
+      <label class="tile-log-field full"><span>Other details</span><textarea name="notes" rows="2" placeholder="Optional notes"></textarea></label>
+      <div class="tile-log-actions"><button type="submit">Save entry</button><button class="workout-dialog-cancel" type="button">Cancel</button><span class="tile-log-status" role="status" aria-live="polite"></span></div>
+    </form>`;
+  document.body.append(dialog);
+  const dialogForm = dialog.querySelector('form');
+  const dialogStatus = dialog.querySelector('.tile-log-status');
+  let selectedExercise = null;
+  const closeDialog = () => dialog.close();
+  dialog.querySelector('.workout-dialog-close').addEventListener('click', closeDialog);
+  dialog.querySelector('.workout-dialog-cancel').addEventListener('click', closeDialog);
+  dialogForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!storageAvailable || !selectedExercise) {
+      dialogStatus.textContent = 'Could not save. Check browser storage settings and try again.';
+      dialogStatus.dataset.error = 'true';
+      return;
+    }
+    const data = new FormData(dialogForm);
+    const now = new Date();
+    const entry = {
+      id: `${now.getTime()}-${Math.random().toString(36).slice(2)}`,
+      createdAt: now.getTime(),
+      loggedAt: now.toISOString(),
+      date: String(data.get('date') || localDate()),
+      exerciseId: selectedExercise.exerciseId,
+      machine: selectedExercise.exerciseName,
+      weight: String(data.get('weight') || '').trim(),
+      unit: String(data.get('unit') || 'lb'),
+      sets: String(data.get('sets') || '').trim(),
+      reps: String(data.get('reps') || '').trim(),
+      notes: String(data.get('notes') || '').trim()
+    };
+    if (persist([...logs, entry], selectedExercise.panel)) {
+      dialogForm.reset();
+      closeDialog();
+    }
+  });
 
   cards.forEach(({ card, title }, index) => {
     const exerciseName = title.replace(/^\s*\d+\.\s*/, '').trim();
     const exerciseId = `${normalize(exerciseName)}-${index + 1}`;
     exerciseIds.set(normalize(exerciseName), exerciseId);
-    card.insertAdjacentHTML('beforeend', `<div class="tile-log" data-exercise-id="${exerciseId}">
-      <h4>Log ${exerciseName}</h4>
-      <form class="tile-log-form">
-        <label class="tile-log-field"><span>Date</span><input name="date" type="date"></label>
-        <label class="tile-log-field"><span>Weight</span><input name="weight" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
-        <label class="tile-log-field"><span>Unit</span><select name="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
-        <label class="tile-log-field"><span>Sets</span><input name="sets" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
-        <label class="tile-log-field"><span>Reps</span><input name="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
-        <label class="tile-log-field full"><span>Other details</span><textarea name="notes" rows="2" placeholder="Optional notes"></textarea></label>
-        <div class="tile-log-actions"><button type="submit">Add entry</button><span class="tile-log-status" role="status" aria-live="polite"></span></div>
-      </form>
-      <div class="tile-log-entries" aria-live="polite"></div>
-    </div>`);
-    const panel = card.querySelector('.tile-log');
-    panel.querySelector('[name="date"]').value = localDate();
-    panel.querySelector('form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!storageAvailable) {
-        showStatus(panel, 'Could not save. Check browser storage settings and reload the page.', true);
-        return;
-      }
-      const data = new FormData(event.currentTarget);
-      const now = Date.now();
-      const entry = {
-        id: `${now}-${Math.random().toString(36).slice(2)}`,
-        createdAt: now,
-        date: String(data.get('date') || localDate()),
-        exerciseId,
-        machine: exerciseName,
-        weight: String(data.get('weight') || '').trim(),
-        unit: String(data.get('unit') || 'lb'),
-        sets: String(data.get('sets') || '').trim(),
-        reps: String(data.get('reps') || '').trim(),
-        notes: String(data.get('notes') || '').trim()
-      };
-      if (persist([...logs, entry], panel)) {
-        event.currentTarget.reset();
-        panel.querySelector('[name="date"]').value = localDate();
-      }
+    const panel = document.createElement('div');
+    panel.className = 'tile-log';
+    panel.dataset.exerciseId = exerciseId;
+    const heading = document.createElement('div');
+    heading.className = 'tile-log-heading';
+    heading.append(textElement('h4', '', 'Workout log'));
+    const today = textElement('span', 'tile-log-today', '✓ Not done today');
+    today.dataset.done = 'false';
+    today.setAttribute('aria-label', `${exerciseName}: not done today`);
+    heading.append(today);
+    panel.append(heading);
+    const addButton = textElement('button', 'tile-log-open', 'Add entry');
+    addButton.type = 'button';
+    panel.append(addButton);
+    panel.append(textElement('span', 'tile-log-status', ''));
+    const entryList = document.createElement('div');
+    entryList.className = 'tile-log-entries';
+    entryList.setAttribute('aria-live', 'polite');
+    panel.append(entryList);
+    card.append(panel);
+    addButton.addEventListener('click', () => {
+      selectedExercise = { panel, exerciseId, exerciseName };
+      dialog.querySelector('#workout-dialog-title').textContent = `Log ${exerciseName}`;
+      dialogForm.reset();
+      dialogForm.querySelector('[name="date"]').value = localDate();
+      dialogStatus.textContent = '';
+      dialogStatus.dataset.error = 'false';
+      dialog.showModal();
     });
   });
 
@@ -94,12 +135,17 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
     top.className = 'log-entry-top';
     const hasWeight = entry.weight !== undefined && String(entry.weight) !== '';
     top.append(textElement('strong', 'log-weight', hasWeight ? `${entry.weight} ${entry.unit || 'lb'}` : 'Weight not logged'));
-    const remove = document.createElement('button');
+    const menu = document.createElement('details');
+    menu.className = 'entry-menu';
+    const menuButton = textElement('summary', '', '⋯');
+    menuButton.setAttribute('aria-label', 'Entry options');
+    menu.append(menuButton);
+    const remove = textElement('button', '', 'Delete');
     remove.type = 'button';
-    remove.textContent = 'Delete';
     remove.setAttribute('aria-label', `Delete workout entry for ${prettyDate(day)}`);
     remove.dataset.deleteId = entry.id;
-    top.append(remove);
+    menu.append(remove);
+    top.append(menu);
     card.append(top);
     const details = [];
     if (showMachine && entry.machine) details.push(entry.machine);
@@ -107,6 +153,8 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
     if (entry.reps !== undefined && String(entry.reps) !== '') details.push(`${entry.reps} ${String(entry.reps) === '1' ? 'rep' : 'reps'}`);
     if (entry.notes) details.push(entry.notes);
     card.append(textElement('p', 'log-details', details.join(' · ') || 'No other details added.'));
+    const recordedAt = prettyTimestamp(entry.loggedAt || entry.createdAt);
+    if (recordedAt) card.append(textElement('p', 'log-recorded', `Recorded ${recordedAt}`));
     return card;
   };
   const renderEntries = (container, matchingLogs, showMachine = false) => {
@@ -145,7 +193,13 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
       const panel = card.querySelector('.tile-log');
       const entries = panel.querySelector('.tile-log-entries');
       const exerciseId = panel.dataset.exerciseId;
-      renderEntries(entries, logs.filter((entry) => entry.exerciseId === exerciseId));
+      const exerciseLogs = logs.filter((entry) => entry.exerciseId === exerciseId);
+      renderEntries(entries, exerciseLogs);
+      const doneToday = exerciseLogs.some((entry) => entry.date === localDate());
+      const indicator = panel.querySelector('.tile-log-today');
+      indicator.dataset.done = String(doneToday);
+      indicator.textContent = doneToday ? '✓ Done today' : '✓ Not done today';
+      indicator.setAttribute('aria-label', `${panel.querySelector('h4').textContent}: ${doneToday ? 'done' : 'not done'} today`);
     });
     const unassigned = logs.filter((entry) => !entry.exerciseId);
     if (unassigned.length && cards.length) {
@@ -165,13 +219,13 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
       legacySection = null;
     }
   };
-  const persist = (nextLogs, panel) => {
+  const persist = (nextLogs, panel, message = 'Entry saved.') => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(nextLogs));
       logs = nextLogs;
       storageAvailable = true;
       renderAll();
-      showStatus(panel, 'Entry saved.');
+      showStatus(panel, message);
       return true;
     } catch (error) {
       storageAvailable = false;
@@ -214,7 +268,7 @@ h1{margin:.2em 0 0}h2{color:var(--g);margin-top:1.4em}p.s{color:var(--mut);margi
     if (!storageAvailable) return;
     const panel = button.closest('.tile-log');
     const nextLogs = logs.filter((entry) => entry.id !== button.dataset.deleteId);
-    persist(nextLogs, panel);
+    persist(nextLogs, panel, 'Entry deleted.');
   });
 })();
 </script></body></html>
